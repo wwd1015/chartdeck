@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "title": "The State of AI Coding Agents",
+    "footer": "Chartdeck Demo · Confidential",
+    "author": "Alan",
+    "date": "July 2026"
+  },
+  "slides": [
+    {"layout": "cover", "title": "The State of AI Coding Agents", "subtitle": "How agentic development went from autocomplete to autonomous teammates in 24 months", "author": "Alan", "date": "July 2026"},
+    {"layout": "section", "n": "01", "title": "Adoption crossed the chasm", "blurb": "From early-adopter toy to default tooling in mainstream engineering orgs."},
+    {"layout": "kpis", "kicker": "Adoption", "title": "Four numbers tell the story", "items": [
+      {"value": "82%", "label": "of developers use an AI agent weekly", "note": "Stack Overflow survey 2026"},
+      {"value": "3.4x", "label": "median PR throughput gain", "note": "vs. 2024 baseline"},
+      {"value": "$41B", "label": "agentic dev-tools market", "note": "up from $6B in 2024"},
+      {"value": "19", "label": "median agents per org", "note": "including CI + review bots"}
+    ], "takeaway": "Agents stopped being a productivity experiment and became infrastructure."},
+    {"layout": "chart", "kicker": "Market", "title": "Agent-written code now exceeds half of all merged changes", "chart": {"type": "line", "categories": ["2022", "2023", "2024", "2025", "2026"], "series": [{"name": "Agent-written", "values": [2, 9, 24, 41, 56]}, {"name": "Human-written", "values": [98, 91, 76, 59, 44]}], "unit": "%"}, "takeaway": "The crossover happened in Q4 2025 — earlier than any analyst predicted.", "source": "GitHub Octoverse 2026"},
+    {"layout": "chart-text", "kicker": "Quality", "title": "Review agents catch what humans miss", "chart": {"type": "bar", "categories": ["Race conditions", "Injection flaws", "Logic errors", "Style issues", "Doc drift"], "series": [{"name": "catch rate", "values": [78, 91, 64, 97, 88]}], "unit": "%", "highlight": 1}, "bullets": ["Adversarial verification passes cut false positives by two thirds", "Security-critical classes reviewed by three independent agents", "Human reviewers now focus on architecture, not syntax"], "source": "Internal benchmark, n=12,400 PRs"},
+    {"layout": "charts-duo", "kicker": "Economics", "title": "Cost per merged change collapsed while quality held", "charts": [
+      {"title": "Cost per merged PR (USD)", "chart": {"type": "column", "categories": ["2023", "2024", "2025", "2026"], "series": [{"name": "cost", "values": [310, 190, 85, 32]}]}},
+      {"title": "Defect escape rate (%)", "chart": {"type": "column", "categories": ["2023", "2024", "2025", "2026"], "series": [{"name": "defects", "values": [4.1, 3.8, 3.2, 2.9]}]}}
+    ], "takeaway": "10x cheaper shipping with a lower escape rate — the quality argument is dead."},
+    {"layout": "compare", "kicker": "Workflow", "title": "The job changed more than the tools", "left": {"label": "2024 · Pilot era", "items": ["Developer writes, agent autocompletes", "Agent output reviewed line by line", "One agent, one editor, one task"]}, "right": {"label": "2026 · Fleet era", "items": ["Developer specifies, fleet implements", "Agents review agents; humans audit", "Orchestrated fleets across the SDLC"]}},
+    {"layout": "timeline", "kicker": "History", "title": "24 months from autocomplete to autonomy", "steps": [
+      {"label": "Copilot era", "desc": "Inline suggestions in the editor"},
+      {"label": "Chat era", "desc": "Conversational refactoring"},
+      {"label": "Agent era", "desc": "Multi-file autonomous changes"},
+      {"label": "Fleet era", "desc": "Orchestrated agent teams"},
+      {"label": "Org era", "desc": "Agents own services end to end"}
+    ]},
+    {"layout": "cards", "kicker": "Capabilities", "title": "What the 2026 stack actually does", "cards": [
+      {"title": "Plans before coding", "desc": "Design docs and task graphs generated and critiqued before a line is written"},
+      {"title": "Verifies adversarially", "desc": "Independent skeptic agents attack every claim before merge"},
+      {"title": "Remembers context", "desc": "Persistent memory across sessions replaces tribal knowledge"},
+      {"title": "Ships end to end", "desc": "From issue to deployed canary without human keystrokes"}
+    ]},
+    {"layout": "quote", "text": "We stopped asking whether the agent's code is good enough and started asking whether our specs are good enough.", "attribution": "VP Engineering, Fortune 100 retailer"},
+    {"layout": "table", "kicker": "Vendors", "title": "The market consolidated around four platforms", "columns": ["Platform", "Strength", "Weakness", "Share"], "rows": [
+      ["Claude Code", "Deep reasoning, fleets", "Premium pricing", "38%"],
+      ["Codex", "GitHub integration", "Shallow planning", "27%"],
+      ["Gemini CLI", "Context length", "Tool ecosystem", "19%"],
+      ["Open source", "Cost, control", "Maintenance burden", "16%"]
+    ], "takeaway": "Two-vendor strategies are now the norm in the enterprise."},
+    {"layout": "bullets", "kicker": "Risks", "title": "What still keeps CISOs awake", "bullets": [
+      "Supply-chain attacks targeting agent skill marketplaces",
+      "Prompt-injection via poisoned documentation and issues",
+      "Attribution and liability for agent-authored defects",
+      "Skill atrophy in junior engineering cohorts"
+    ]},
+    {"layout": "image", "kicker": "Architecture", "title": "Reference fleet topology", "src": "images/topology.png", "bullets": ["Orchestrator plans and delegates", "Specialist agents own domains", "Verifier gate before every merge"], "caption": "Figure 1 — typical enterprise fleet, 2026"},
+    {"layout": "closing", "title": "Takeaways", "takeaways": [
+      "Agents write the majority of production code — plan for it, don't debate it",
+      "Verification, not generation, is where quality is won",
+      "The scarce skill is specification: hire and train for it"
+    ], "contact": "alan@example.com · chartdeck demo"}
+  ]
+}

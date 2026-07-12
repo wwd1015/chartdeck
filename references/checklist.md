@@ -81,6 +81,19 @@ QA loop, append it here (and, if machine-checkable, add a rule to
 - **Fix**: shared takeaway band — takeaway left, source right (both builders).
 - **Check**: chart slide with BOTH takeaway and source on the contact sheet.
 
+### 2026-07-12 · visual QA silently no-oped when running as root
+- **Symptom**: `snapshot.py` exited 0 with zero PNGs in containers/CI —
+  the mandatory QA gate passed without ever looking at a slide.
+- **Root cause**: Chromium refuses to run sandboxed as root; snapshot.py
+  swallowed stderr and never checked results. `export_pdf.py` had the same
+  sandbox failure and also gave up instead of falling back to LibreOffice.
+- **Fix**: `--no-sandbox` auto-added when euid is 0; snapshot exits 1 with
+  browser stderr when nothing is captured (warns on partial capture);
+  export_pdf falls through browser → soffice → manual instructions, and
+  deletes stale outputs so an old file can't pass the success check.
+- **Check**: `snapshot.py` on a good deck as root produces N PNGs; with a
+  broken browser it exits nonzero and prints stderr — never 0-shots-exit-0.
+
 ### 2026-07-05 · macOS QuickLook renders Consolas as serif
 - **Symptom**: pptx thumbnails show mono text as serif on macOS.
 - **Root cause**: QuickLook doesn't resolve Consolas; PowerPoint (which ships

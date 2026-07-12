@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from export_pdf import find_browser
+from export_pdf import chromium_flags, find_browser
 
 
 def main():
@@ -34,14 +34,26 @@ def main():
     os.makedirs(args.outdir, exist_ok=True)
     url = "file://" + os.path.abspath(args.html)
     shots = []
+    last_err = ""
     for i in idxs:
         out = os.path.join(args.outdir, f"slide-{i:02d}.png")
-        subprocess.run([browser, "--headless", "--disable-gpu", "--hide-scrollbars",
-                        f"--screenshot={out}", "--window-size=1280,720",
-                        f"{url}?slide={i}"], capture_output=True, timeout=60)
+        if os.path.exists(out):
+            os.remove(out)  # a stale shot must not mask a failed capture
+        r = subprocess.run([browser, *chromium_flags(), "--hide-scrollbars",
+                            f"--screenshot={out}", "--window-size=1280,720",
+                            f"{url}?slide={i}"],
+                           capture_output=True, text=True, timeout=60)
         if os.path.exists(out):
             shots.append(out)
             print(out)
+        else:
+            last_err = (r.stderr or "").strip()[-400:]
+    if not shots:
+        sys.exit(f"no screenshots produced by {browser}; last browser stderr:\n"
+                 f"{last_err}")
+    if len(shots) < len(idxs):
+        print(f"warning: captured {len(shots)}/{len(idxs)} slides; "
+              f"last browser stderr:\n{last_err}", file=sys.stderr)
     try:
         from PIL import Image
         cols = 4

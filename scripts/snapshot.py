@@ -3,17 +3,20 @@
 browser (same detection as export_pdf.py). Writes qa/slide-NN.png next to the
 deck, plus qa/contact-sheet.png if Pillow is available.
 
+Exits nonzero if ANY requested slide fails to capture — this script is the
+visual-QA gate, so a partial run must not read as a pass. Stale PNGs (slides
+and contact sheet) from previous runs are removed first so they cannot mask a
+failed capture.
+
 Usage:
   python3 snapshot.py index.html [--slides 1,4,7] [--outdir qa]
 """
 import argparse
-import json
 import os
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from export_pdf import chromium_flags, find_browser
+from export_pdf import find_browser, run_browser
 
 
 def main():
@@ -32,42 +35,44 @@ def main():
     idxs = ([int(x) for x in args.slides.split(",")] if args.slides
             else list(range(1, n + 1)))
     os.makedirs(args.outdir, exist_ok=True)
+    sheet_path = os.path.join(args.outdir, "contact-sheet.png")
+    if os.path.exists(sheet_path):
+        os.remove(sheet_path)  # a stale sheet must not outlive a failed run
     url = "file://" + os.path.abspath(args.html)
-    shots = []
+    shots, failed = [], []
     last_err = ""
     for i in idxs:
         out = os.path.join(args.outdir, f"slide-{i:02d}.png")
         if os.path.exists(out):
             os.remove(out)  # a stale shot must not mask a failed capture
-        r = subprocess.run([browser, *chromium_flags(), "--hide-scrollbars",
-                            f"--screenshot={out}", "--window-size=1280,720",
-                            f"{url}?slide={i}"],
-                           capture_output=True, text=True, timeout=60)
-        if os.path.exists(out):
+        ok, err = run_browser(browser,
+                              ["--hide-scrollbars", f"--screenshot={out}",
+                               "--window-size=1280,720", f"{url}?slide={i}"],
+                              out, timeout=60)
+        if ok:
             shots.append(out)
             print(out)
         else:
-            last_err = (r.stderr or "").strip()[-400:]
-    if not shots:
-        sys.exit(f"no screenshots produced by {browser}; last browser stderr:\n"
-                 f"{last_err}")
-    if len(shots) < len(idxs):
-        print(f"warning: captured {len(shots)}/{len(idxs)} slides; "
-              f"last browser stderr:\n{last_err}", file=sys.stderr)
+            failed.append(i)
+            last_err = err
     try:
         from PIL import Image
         cols = 4
         rows = -(-len(shots) // cols)
         tw, th = 480, 270
-        sheet = Image.new("RGB", (cols * tw, rows * th), "#222")
-        for j, s in enumerate(shots):
-            im = Image.open(s).resize((tw, th))
-            sheet.paste(im, ((j % cols) * tw, (j // cols) * th))
-        cs = os.path.join(args.outdir, "contact-sheet.png")
-        sheet.save(cs)
-        print(cs)
+        if shots:
+            sheet = Image.new("RGB", (cols * tw, rows * th), "#222")
+            for j, s in enumerate(shots):
+                im = Image.open(s).resize((tw, th))
+                sheet.paste(im, ((j % cols) * tw, (j // cols) * th))
+            sheet.save(sheet_path)
+            print(sheet_path)
     except ImportError:
         pass
+    if failed:
+        sys.exit(f"failed to capture slide(s) {', '.join(map(str, failed))} "
+                 f"({len(shots)}/{len(idxs)} captured) via {browser}; "
+                 f"last browser stderr:\n{last_err}")
 
 
 if __name__ == "__main__":

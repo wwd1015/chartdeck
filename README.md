@@ -132,7 +132,7 @@ with `?slide=7` · print from the browser for an ad-hoc PDF (page size preset).
 | Symptom | Cause / fix |
 |---|---|
 | `validate.py` ERROR about chars/items | Content over the layout budget — split the slide or cut words (see layouts.md); don't shrink fonts |
-| PDF export exits 2 | No Chromium/LibreOffice found — set `CHARTDECK_BROWSER=/path/to/chrome`, or open the HTML and print |
+| PDF export exits 2 | No renderer found, or every renderer failed (the printed report names which and why) — set `CHARTDECK_BROWSER=/path/to/chrome`, or open the HTML and print |
 | pptx fonts look wrong in QuickLook thumbnails | macOS QuickLook lacks Office fonts (e.g. Consolas); judge in PowerPoint or the HTML |
 | Template's brand color didn't come through | Template keeps it in accent3-6 or hardcoded — extractor prints the full scheme; edit `colors.accent` in theme.json |
 | Image slide shows `[image: path]` box | `src` path is relative to deck.json and the file is missing |

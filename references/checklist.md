@@ -87,12 +87,17 @@ QA loop, append it here (and, if machine-checkable, add a rule to
 - **Root cause**: Chromium refuses to run sandboxed as root; snapshot.py
   swallowed stderr and never checked results. `export_pdf.py` had the same
   sandbox failure and also gave up instead of falling back to LibreOffice.
-- **Fix**: `--no-sandbox` auto-added when euid is 0; snapshot exits 1 with
-  browser stderr when nothing is captured (warns on partial capture);
-  export_pdf falls through browser → soffice → manual instructions, and
-  deletes stale outputs so an old file can't pass the success check.
+- **Fix**: browser runs retry once with `--no-sandbox` on failure (covers
+  root AND non-root containers with user namespaces blocked; sticky for the
+  rest of the process). snapshot exits 1 with browser stderr when ANY
+  requested slide fails to capture, and removes stale slide PNGs + contact
+  sheet first. export_pdf falls through browser → soffice → manual
+  instructions (timeouts included), writes success to a temp file and moves
+  it into place — stale output can't pass the success check and a failed
+  run keeps the previous artifact.
 - **Check**: `snapshot.py` on a good deck as root produces N PNGs; with a
-  broken browser it exits nonzero and prints stderr — never 0-shots-exit-0.
+  broken browser it exits nonzero and prints stderr — a partial or empty
+  capture never exits 0.
 
 ### 2026-07-05 · macOS QuickLook renders Consolas as serif
 - **Symptom**: pptx thumbnails show mono text as serif on macOS.
